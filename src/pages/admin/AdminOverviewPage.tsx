@@ -31,7 +31,7 @@ export function AdminOverviewPage() {
     <AdminLayout title="Overview">
       <div className="page-heading">
         <h1>Content and people, at a glance.</h1>
-        <p>Author practice sets and mock tests, publish them to students, and keep an eye on usage.</p>
+        <p>Build tests, bundle them into mock exams for students, and keep an eye on usage.</p>
       </div>
 
       {error && <p className="form-banner form-banner-error" role="alert">{error}</p>}
@@ -63,8 +63,8 @@ export function AdminOverviewPage() {
               ))}
             </ul>
             <p className="admin-muted">
-              Writing and Speaking attempts are marked &ldquo;not assessed&rdquo;: there&rsquo;s no automated band score, only
-              diagnostics, the rubric and the student&rsquo;s own self-review.
+              Every module is scored by the system: Listening and Reading against the answer keys, Writing and Speaking with an
+              automatic estimate against the four IELTS criteria.
             </p>
           </div>
 

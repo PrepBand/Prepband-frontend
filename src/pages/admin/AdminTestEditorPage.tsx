@@ -7,7 +7,7 @@ import { QuestionRenderer } from "../../components/engine/QuestionRenderer";
 import { ReadingPassagePane } from "../../components/engine/ReadingPassagePane";
 import { WritingTask } from "../../components/engine/WritingTask";
 import { api, describeError } from "../../lib/apiClient";
-import { MODULE_LABELS, TRACK_LABELS, type AdminTest, type AdminTestContent, type TestKind, type Track } from "../../lib/adminTypes";
+import { MODULE_LABELS, type AdminTest, type AdminTestContent } from "../../lib/adminTypes";
 import { StatusPill } from "./AdminTestsPage";
 
 export function AdminTestEditorPage() {
@@ -135,8 +135,7 @@ export function AdminTestEditorPage() {
         <div>
           <h1>{test.title}</h1>
           <p>
-            <StatusPill status={test.status} /> {test.kind === "mock" ? "Mock test" : "Practice set"} · {MODULE_LABELS[test.module]} ·{" "}
-            {TRACK_LABELS[test.track]} · {test.duration_minutes ? `${test.duration_minutes} min` : "untimed"} · {questionCount} questions ·{" "}
+            <StatusPill status={test.status} /> {MODULE_LABELS[test.module]} · {test.duration_minutes ? `${test.duration_minutes} min` : "untimed"} · {questionCount} questions ·{" "}
             {marks} marks
           </p>
         </div>
@@ -228,7 +227,7 @@ export function AdminTestEditorPage() {
       ) : (
         isDraft && (
           <button type="button" className="button button-secondary button-sm admin-meta-button" onClick={() => setEditingMeta(true)}>
-            <Pencil size={14} aria-hidden="true" /> Edit title, type, track and timing
+            <Pencil size={14} aria-hidden="true" /> Edit title and timing
           </button>
         )
       )}
@@ -261,8 +260,6 @@ export function AdminTestEditorPage() {
 
 function MetadataForm({ test, onDone }: { test: AdminTest; onDone: (changed: boolean) => void }) {
   const [title, setTitle] = useState(test.title);
-  const [kind, setKind] = useState<TestKind>(test.kind);
-  const [track, setTrack] = useState<Track>(test.track);
   const [duration, setDuration] = useState(test.duration_minutes ? String(test.duration_minutes) : "");
   const [difficulty, setDifficulty] = useState(test.difficulty ?? "");
   const [error, setError] = useState("");
@@ -277,8 +274,6 @@ function MetadataForm({ test, onDone }: { test: AdminTest; onDone: (changed: boo
     try {
       await api.patch(`/admin/tests/${test.id}`, {
         title: title.trim(),
-        kind,
-        track,
         duration_minutes: duration ? Number(duration) : null,
         difficulty: difficulty.trim() || null,
       });
@@ -295,21 +290,6 @@ function MetadataForm({ test, onDone }: { test: AdminTest; onDone: (changed: boo
         <label className="admin-field admin-field-wide">
           <span>Title</span>
           <input className="form-input" value={title} onChange={(e) => setTitle(e.target.value)} />
-        </label>
-        <label className="admin-field">
-          <span>Type</span>
-          <select className="form-input" value={kind} onChange={(e) => setKind(e.target.value as TestKind)}>
-            <option value="practice">Practice set</option>
-            <option value="mock">Mock test</option>
-          </select>
-        </label>
-        <label className="admin-field">
-          <span>Track</span>
-          <select className="form-input" value={track} onChange={(e) => setTrack(e.target.value as Track)}>
-            {(Object.keys(TRACK_LABELS) as Track[]).map((value) => (
-              <option key={value} value={value}>{TRACK_LABELS[value]}</option>
-            ))}
-          </select>
         </label>
         <label className="admin-field">
           <span>Duration (minutes)</span>

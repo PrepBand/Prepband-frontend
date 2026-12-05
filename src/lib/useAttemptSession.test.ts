@@ -25,6 +25,7 @@ vi.mock("./apiClient", () => {
       post: vi.fn(async (path: string) => {
         calls.push({ method: "POST", path });
         if (path.endsWith("/submit")) return { id: "a1", status: "submitted" };
+        if (path.endsWith("/start")) return { attempt_id: "a1" };
         return { id: "a1" };
       }),
       get: vi.fn(async (path: string) => {
@@ -45,7 +46,7 @@ const { useAttemptSession } = await import("./useAttemptSession");
 const { api, ApiError } = await import("./apiClient");
 const { pendingChanges, rememberChange } = await import("./draftStore");
 
-const source = { kind: "test" as const, testId: "t1", mode: "practice" as const };
+const source = { kind: "mock" as const, mockId: "m1", module: "reading" as const };
 
 describe("useAttemptSession saves", () => {
   beforeEach(() => {

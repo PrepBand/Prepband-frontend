@@ -3,8 +3,9 @@ import { CheckCircle2, Info, Loader2 } from "lucide-react";
 import { api, describeError } from "../../lib/apiClient";
 import { getLocalSession } from "../../lib/live/sessionStore";
 import { LiveResults } from "../live/LiveResults";
-import type { ResultsOut, SelfReview, WritingResult } from "../../lib/attemptTypes";
+import type { ResultsOut, ScoreDetails, SelfReview, WritingResult } from "../../lib/attemptTypes";
 import {
+  ESTIMATE_EXPLANATION,
   NOT_ASSESSED_EXPLANATION,
   SPEAKING_CHECKLIST,
   SPEAKING_RUBRIC,
@@ -28,10 +29,11 @@ function clock(seconds: number | null) {
 }
 
 /** Results for any module. Reading/Listening show objective marks and an
- * estimated band; Writing/Speaking are explicitly not_assessed and show
- * diagnostics, the rubric and a self-review instead (FR-RESULT-04). */
+ * estimated band; Writing/Speaking show their system-estimated band and its
+ * breakdown (or "not assessed" for attempts before 2026-11-26), with
+ * diagnostics, the rubric and a self-review (FR-RESULT-04). */
 export function AttemptResults({ results, onReviewSaved }: { results: ResultsOut; onReviewSaved?: (review: SelfReview) => void }) {
-  if (results.assessment_status === "not_assessed") {
+  if (results.assessment_status !== "objective") {
     return <NotAssessedResults results={results} onReviewSaved={onReviewSaved} />;
   }
   return <ObjectiveResults results={results} />;
@@ -101,9 +103,13 @@ function NotAssessedResults({ results, onReviewSaved }: { results: ResultsOut; o
         </p>
       </div>
 
-      <p className="info-banner not-assessed-banner" role="note">
-        <Info size={16} aria-hidden="true" /> {NOT_ASSESSED_EXPLANATION}
-      </p>
+      {results.assessment_status === "estimated" && results.score_details ? (
+        <EstimatedBand details={results.score_details} isWriting={isWriting} />
+      ) : (
+        <p className="info-banner not-assessed-banner" role="note">
+          <Info size={16} aria-hidden="true" /> {NOT_ASSESSED_EXPLANATION}
+        </p>
+      )}
 
       {isWriting && results.writing.map((task) => <WritingFeedback key={task.writing_prompt_id} task={task} />)}
 
@@ -146,6 +152,81 @@ function NotAssessedResults({ results, onReviewSaved }: { results: ResultsOut; o
         onSaved={onReviewSaved}
       />
     </>
+  );
+}
+
+const WRITING_CRITERIA: [keyof NonNullable<ScoreDetails["tasks"]>[number]["criteria"], string][] = [
+  ["task", "Task achievement / response"],
+  ["coherence", "Coherence and cohesion"],
+  ["lexical", "Lexical resource"],
+  ["grammar", "Grammatical range and accuracy"],
+];
+const SPEAKING_CRITERIA: [keyof NonNullable<ScoreDetails["criteria"]>, string][] = [
+  ["fluency", "Fluency and coherence"],
+  ["lexical", "Lexical resource"],
+  ["grammar", "Grammatical range and accuracy"],
+  ["pronunciation", "Pronunciation"],
+];
+
+/** The system-estimated band and the per-criterion breakdown behind it. */
+function EstimatedBand({ details, isWriting }: { details: ScoreDetails; isWriting: boolean }) {
+  return (
+    <div className="dashboard-card engine-result-card estimated-band-card">
+      <div className="estimated-band-head">
+        <h2>Estimated band</h2>
+        <strong className="estimated-band-value">{details.band.toFixed(1)}</strong>
+      </div>
+      <p className="admin-muted">{ESTIMATE_EXPLANATION}</p>
+
+      {isWriting &&
+        (details.tasks ?? []).map((task) => (
+          <div key={task.task_number} className="estimated-band-block">
+            <h3>
+              Task {task.task_number}: {task.band.toFixed(1)}
+              {task.task_number === 2 && <span className="admin-muted"> (counts twice)</span>}
+            </h3>
+            <table className="estimated-band-table">
+              <tbody>
+                {WRITING_CRITERIA.map(([key, label]) => (
+                  <tr key={key}>
+                    <th scope="row">{label}</th>
+                    <td>{task.criteria[key].toFixed(1)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {task.notes.length > 0 && (
+              <ul className="estimated-band-notes">
+                {task.notes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+
+      {!isWriting && details.criteria && (
+        <div className="estimated-band-block">
+          <table className="estimated-band-table">
+            <tbody>
+              {SPEAKING_CRITERIA.map(([key, label]) => (
+                <tr key={key}>
+                  <th scope="row">{label}</th>
+                  <td>{details.criteria![key].toFixed(1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {(details.notes ?? []).length > 0 && (
+            <ul className="estimated-band-notes">
+              {details.notes!.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

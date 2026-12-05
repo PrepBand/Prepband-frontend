@@ -38,7 +38,7 @@ export function ProgressPage() {
       JSON.stringify(
         {
           exportedAt: new Date().toISOString(),
-          note: "Estimated bands are approximate practice estimates, not official IELTS scores. Writing and Speaking are not assessed.",
+          note: "Estimated bands are approximate practice estimates, not official IELTS scores. Writing and Speaking bands are estimated automatically.",
           ...data,
         },
         null,
@@ -101,7 +101,6 @@ export function ProgressPage() {
                   <span className="metric-card-label">
                     Finished sessions
                     {band != null && ` · latest est. band ${band.toFixed(1)}`}
-                    {(skill === "writing" || skill === "speaking") && " · not assessed"}
                   </span>
                 </div>
               );
@@ -143,7 +142,7 @@ export function ProgressPage() {
 
             <div className="dashboard-card">
               <h2>Writing and Speaking</h2>
-              <p>Not assessed, so there&rsquo;s no band to chart. Here&rsquo;s what you&rsquo;ve produced instead.</p>
+              <p>Your estimated bands are on each skill card above. Here&rsquo;s what you&rsquo;ve produced.</p>
               <dl className="progress-production">
                 <dt>Writing sessions</dt>
                 <dd>{writingPoints.length}</dd>
@@ -163,7 +162,7 @@ export function ProgressPage() {
                       key={skill}
                       type="button"
                       className="next-step-row"
-                      onClick={() => navigate("/app/practice", { state: { skill } })}
+                      onClick={() => navigate("/app/mock-tests")}
                     >
                       <div>
                         <strong>{meta.label}</strong>

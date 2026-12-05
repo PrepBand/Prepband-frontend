@@ -19,6 +19,7 @@ function recentOutcome(item: AttemptHistoryItem): string {
   if (item.status === "in_progress") return "In progress";
   if (item.status === "cancelled") return "Cancelled";
   if (item.assessment_status === "not_assessed") return "Not assessed";
+  if (item.assessment_status === "estimated") return item.estimated_band != null ? `est. ${item.estimated_band.toFixed(1)}` : "Scored";
   if (item.raw_score == null || item.max_score == null) return "-";
   return `${item.raw_score}/${item.max_score}${item.estimated_band != null ? ` · est. ${item.estimated_band.toFixed(1)}` : ""}`;
 }
@@ -49,7 +50,6 @@ export function DashboardPage() {
   const streak = streakDays(points);
   const latestCertificate = certificates.find((c) => c.revoked_at == null) ?? null;
 
-  const goToPractice = () => navigate("/app/practice");
   const goToMockTests = () => navigate("/app/mock-tests");
 
   const greetingName = about?.first_name || profile?.display_name?.trim().split(" ")[0] || session?.user.email || "there";
@@ -91,7 +91,7 @@ export function DashboardPage() {
                       <Trophy size={16} aria-hidden="true" /> Best score
                     </span>
                     <strong>{best != null ? best.toFixed(1) : "–"}</strong>
-                    <span>Best est. band (Listening/Reading)</span>
+                    <span>Best estimated band</span>
                   </div>
                   <div className="stat-tile">
                     <span className="stat-tile-label">
@@ -136,7 +136,7 @@ export function DashboardPage() {
 
                 <div className="dashboard-card">
                   <div className="dashboard-section-head">
-                    <h2 className="dashboard-section-title">Weekly practice frequency</h2>
+                    <h2 className="dashboard-section-title">Weekly activity</h2>
                   </div>
                   <WeeklyActivityChart points={points} />
                 </div>
@@ -159,8 +159,7 @@ export function DashboardPage() {
                       const meta = SKILL_META[skill];
                       const Icon = meta.icon;
                       const target = targetScores?.[skill] ?? null;
-                      const assessed = skill === "listening" || skill === "reading";
-                      const current = assessed ? latestBand(points, skill) : null;
+                      const current = latestBand(points, skill);
                       const fill = current != null && target ? Math.min(100, (current / target) * 100) : 0;
                       return (
                         <div className="target-gap-row" key={skill}>
@@ -168,7 +167,7 @@ export function DashboardPage() {
                             <Icon size={16} aria-hidden="true" /> {meta.label}
                           </span>
                           <span className="target-gap-value">
-                            {assessed ? (current != null ? current.toFixed(1) : "—") : "Not assessed"}{" "}
+                            {current != null ? current.toFixed(1) : "—"}{" "}
                             {target != null ? `of ${target.toFixed(1)}` : ""}
                           </span>
                           <div className="target-gap-track">
@@ -192,9 +191,9 @@ export function DashboardPage() {
                     <button
                       type="button"
                       className="dashboard-section-link dashboard-section-link-button"
-                      onClick={() => navigate("/app/practice-history")}
+                      onClick={goToMockTests}
                     >
-                      View all
+                      Mock tests
                     </button>
                   </div>
                   {recent && recent.length > 0 ? (
@@ -203,10 +202,8 @@ export function DashboardPage() {
                         const meta = SKILL_META[item.module];
                         const Icon = meta.icon;
                         const to =
-                          item.status === "in_progress"
-                            ? item.mock_attempt_id
-                              ? `/app/full-mock/${item.mock_attempt_id}`
-                              : `/app/attempt/${item.test_id}`
+                          item.status === "in_progress" && item.mock_attempt_id
+                            ? `/app/full-mock/${item.mock_attempt_id}`
                             : `/app/results/${item.id}`;
                         return (
                           <li key={item.id}>
@@ -214,11 +211,7 @@ export function DashboardPage() {
                             {item.status === "cancelled" ? (
                               <span className="recent-results-title">{item.test_title}</span>
                             ) : (
-                              <Link
-                                className="recent-results-title"
-                                to={to}
-                                state={item.status === "in_progress" && !item.mock_attempt_id ? { mode: item.mode, returnTo: "/app/dashboard", returnLabel: "Back to Overview" } : undefined}
-                              >
+                              <Link className="recent-results-title" to={to}>
                                 {item.test_title}
                               </Link>
                             )}
@@ -249,8 +242,8 @@ export function DashboardPage() {
               </section>
 
               <div className="dashboard-start-practice-row">
-                <button type="button" className="button button-primary dashboard-hero-cta" onClick={goToPractice}>
-                  Start practice <ArrowRight size={16} aria-hidden="true" />
+                <button type="button" className="button button-primary dashboard-hero-cta" onClick={goToMockTests}>
+                  Take a mock exam <ArrowRight size={16} aria-hidden="true" />
                 </button>
               </div>
             </>

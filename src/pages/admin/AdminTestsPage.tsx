@@ -5,28 +5,24 @@ import { AdminLayout } from "../../components/admin/AdminLayout";
 import { api, describeError } from "../../lib/apiClient";
 import {
   MODULE_LABELS,
-  TRACK_LABELS,
   type AdminTest,
   type BulkResult,
   type BulkTestAction,
   type Module,
-  type TestKind,
   type TestStatus,
-  type Track,
 } from "../../lib/adminTypes";
 
 const AUTHORABLE_MODULES: Module[] = ["listening", "reading", "writing", "speaking"];
 
-type NewTest = { title: string; module: Module; track: Track; kind: TestKind; difficulty: string; duration_minutes: string };
+type NewTest = { title: string; module: Module; difficulty: string; duration_minutes: string };
 
-const EMPTY_NEW_TEST: NewTest = { title: "", module: "reading", track: "academic", kind: "practice", difficulty: "", duration_minutes: "20" };
+const EMPTY_NEW_TEST: NewTest = { title: "", module: "reading", difficulty: "", duration_minutes: "30" };
 
 export function AdminTestsPage() {
   const navigate = useNavigate();
   const [tests, setTests] = useState<AdminTest[] | null>(null);
   const [error, setError] = useState("");
   const [statusFilter, setStatusFilter] = useState<TestStatus | "all">("all");
-  const [kindFilter, setKindFilter] = useState<TestKind | "all">("all");
   const [moduleFilter, setModuleFilter] = useState<Module | "all">("all");
 
   const [showCreate, setShowCreate] = useState(false);
@@ -58,10 +54,9 @@ export function AdminTestsPage() {
       (tests ?? []).filter(
         (test) =>
           (statusFilter === "all" || test.status === statusFilter) &&
-          (kindFilter === "all" || test.kind === kindFilter) &&
           (moduleFilter === "all" || test.module === moduleFilter),
       ),
-    [tests, statusFilter, kindFilter, moduleFilter],
+    [tests, statusFilter, moduleFilter],
   );
 
   const toggle = (id: string) =>
@@ -127,8 +122,8 @@ export function AdminTestsPage() {
       const created = await api.post<AdminTest>("/admin/tests", {
         title: newTest.title.trim(),
         module: newTest.module,
-        track: newTest.track,
-        kind: newTest.kind,
+        track: "general",
+        kind: "mock",
         difficulty: newTest.difficulty.trim() || null,
         duration_minutes: newTest.duration_minutes ? Number(newTest.duration_minutes) : null,
       });
@@ -168,7 +163,10 @@ export function AdminTestsPage() {
       <div className="page-heading admin-heading-row">
         <div>
           <h1>Tests</h1>
-          <p>Practice sets appear on Practice. Mock tests appear on Mock tests and run in exam mode.</p>
+          <p>
+            Each test is one module (Listening, Reading, Writing or Speaking). Students take published tests inside{" "}
+            <Link className="admin-link" to="/admin/mock-exams">mock exams</Link>.
+          </p>
         </div>
         <div className="admin-actions">
           <button type="button" className="button button-secondary" onClick={() => fileInput.current?.click()} disabled={importing}>
@@ -197,25 +195,10 @@ export function AdminTestsPage() {
               <input className="form-input" value={newTest.title} onChange={(e) => setNewTest({ ...newTest, title: e.target.value })} />
             </label>
             <label className="admin-field">
-              <span>Type</span>
-              <select className="form-input" value={newTest.kind} onChange={(e) => setNewTest({ ...newTest, kind: e.target.value as TestKind })}>
-                <option value="practice">Practice set</option>
-                <option value="mock">Mock test</option>
-              </select>
-            </label>
-            <label className="admin-field">
               <span>Module</span>
               <select className="form-input" value={newTest.module} onChange={(e) => setNewTest({ ...newTest, module: e.target.value as Module })}>
                 {AUTHORABLE_MODULES.map((module) => (
                   <option key={module} value={module}>{MODULE_LABELS[module]}</option>
-                ))}
-              </select>
-            </label>
-            <label className="admin-field">
-              <span>Track</span>
-              <select className="form-input" value={newTest.track} onChange={(e) => setNewTest({ ...newTest, track: e.target.value as Track })}>
-                {(Object.keys(TRACK_LABELS) as Track[]).map((track) => (
-                  <option key={track} value={track}>{TRACK_LABELS[track]}</option>
                 ))}
               </select>
             </label>
@@ -228,7 +211,7 @@ export function AdminTestsPage() {
               <input className="form-input" placeholder="e.g. intermediate" value={newTest.difficulty} onChange={(e) => setNewTest({ ...newTest, difficulty: e.target.value })} />
             </label>
           </div>
-          <p className="admin-muted">Writing and Speaking tests aren't scored automatically: students get diagnostics, the rubric and a self-review.</p>
+          <p className="admin-muted">A Writing test needs Task 1 and Task 2; a Speaking test needs Parts 1, 2 and 3.</p>
           {createError && <p className="form-banner form-banner-error" role="alert">{createError}</p>}
           <div className="admin-actions">
             <button type="submit" className="button button-primary" disabled={creating}>
@@ -240,11 +223,6 @@ export function AdminTestsPage() {
       )}
 
       <div className="admin-toolbar">
-        <select className="form-input admin-filter" value={kindFilter} onChange={(e) => setKindFilter(e.target.value as TestKind | "all")} aria-label="Filter by type">
-          <option value="all">All types</option>
-          <option value="practice">Practice sets</option>
-          <option value="mock">Mock tests</option>
-        </select>
         <select className="form-input admin-filter" value={moduleFilter} onChange={(e) => setModuleFilter(e.target.value as Module | "all")} aria-label="Filter by module">
           <option value="all">All modules</option>
           {(Object.keys(MODULE_LABELS) as Module[]).map((module) => (
@@ -308,9 +286,7 @@ export function AdminTestsPage() {
                   <input type="checkbox" checked={allVisibleSelected} onChange={toggleAll} aria-label="Select all shown tests" />
                 </th>
                 <th scope="col">Title</th>
-                <th scope="col">Type</th>
                 <th scope="col">Module</th>
-                <th scope="col">Track</th>
                 <th scope="col">Duration</th>
                 <th scope="col">Status</th>
                 <th scope="col">Updated</th>
@@ -325,9 +301,7 @@ export function AdminTestsPage() {
                   <td>
                     <Link className="admin-link" to={`/admin/tests/${test.id}`}>{test.title}</Link>
                   </td>
-                  <td>{test.kind === "mock" ? "Mock" : "Practice"}</td>
                   <td>{MODULE_LABELS[test.module]}</td>
-                  <td>{TRACK_LABELS[test.track]}</td>
                   <td>{test.duration_minutes ? `${test.duration_minutes} min` : "-"}</td>
                   <td>
                     <StatusPill status={test.status} />
@@ -337,7 +311,7 @@ export function AdminTestsPage() {
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="admin-muted">
+                  <td colSpan={6} className="admin-muted">
                     {tests.length === 0 ? "No tests yet. Create one, or import a JSON file from database/seeds." : "No tests match these filters."}
                   </td>
                 </tr>

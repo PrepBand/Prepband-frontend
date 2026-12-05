@@ -83,10 +83,10 @@ describe("Student resources page", () => {
     await screen.findByRole("heading", { name: "Reading strategy guide" });
 
     fireEvent.change(screen.getByRole("searchbox", { name: "Search resources" }), { target: { value: "skim" } });
-    await waitFor(() => expect(get).toHaveBeenLastCalledWith("/resources?q=skim&limit=24&offset=0"), { timeout: 2000 });
+    await waitFor(() => expect(get).toHaveBeenLastCalledWith("/resources?q=skim&track=general&limit=24&offset=0"), { timeout: 2000 });
 
     fireEvent.click(screen.getByRole("button", { name: /Strategy guides/ }));
-    await waitFor(() => expect(get).toHaveBeenLastCalledWith("/resources?q=skim&category=strategy-guides&limit=24&offset=0"));
+    await waitFor(() => expect(get).toHaveBeenLastCalledWith("/resources?q=skim&category=strategy-guides&track=general&limit=24&offset=0"));
     expect(screen.getByRole("button", { name: /Strategy guides/ }).getAttribute("aria-pressed")).toBe("true");
   });
 
@@ -113,7 +113,7 @@ describe("Student resources page", () => {
       return { items: [card], total: 1, query: null };
     });
     renderAt(<ResourcesPage />, "/app/resources");
-    await waitFor(() => expect(get).toHaveBeenCalledWith("/resources?limit=24&offset=0"));
+    await waitFor(() => expect(get).toHaveBeenCalledWith("/resources?track=general&limit=24&offset=0"));
     // Categories load separately; wait for the filter button.
     get.mockClear();
     await act(async () => {
@@ -130,7 +130,7 @@ describe("Student resources page", () => {
     renderAt(<ResourcesPage />, "/app/resources?q=zzz");
     expect(await screen.findByText("Nothing matches that yet.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show everything" }));
-    await waitFor(() => expect(get).toHaveBeenLastCalledWith("/resources?limit=24&offset=0"));
+    await waitFor(() => expect(get).toHaveBeenLastCalledWith("/resources?track=general&limit=24&offset=0"));
   });
 });
 

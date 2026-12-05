@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { DashboardSidebar } from "../components/dashboard/DashboardSidebar";
 import { DashboardTopbar } from "../components/dashboard/DashboardTopbar";
 import { AttemptResults } from "../components/engine/AttemptResults";
@@ -29,31 +29,24 @@ const SAVE_STATUS_LABEL: Record<string, string> = {
 
 const SKILL_LABEL: Record<SkillKey, string> = { listening: "Listening", reading: "Reading", writing: "Writing", speaking: "Speaking" };
 
-type AttemptNavState ={ mode?: AttemptMode; returnTo?: string; returnLabel?: string };
-
 /**
- * The attempt-taking experience for every module, reached from Practice
- * (practice mode) or Mock tests (exam mode). One engine
- * (useAttemptSession) with a per-module body: objective questions for
- * Reading/Listening, essay tasks for Writing, the scripted recorder for
- * Speaking. Results for all of them come from AttemptResults.
+ * The attempt-taking experience for every module of a full mock exam. One
+ * engine (useAttemptSession) with a per-module body: objective questions
+ * for Reading/Listening, essay tasks for Writing, the scripted recorder for
+ * Speaking. Modules always run in exam mode (FR-MOCK-03); when one ends the
+ * student goes back to the mock's progress page.
  */
 export function AttemptPage() {
   const { theme } = useDashboardTheme();
-  const { testId, mockId, module: mockModule } = useParams<{ testId?: string; mockId?: string; module?: string }>();
-  const location = useLocation();
+  const { mockId = "", module: mockModule = "" } = useParams<{ mockId: string; module: string }>();
   const navigate = useNavigate();
-  const navState = (location.state as AttemptNavState | null) ?? {};
-  const inFullMock = Boolean(mockId && mockModule);
-  // Full-mock modules are always exam mode (FR-MOCK-03).
-  const mode: AttemptMode = inFullMock || navState.mode === "exam" ? "exam" : "practice";
-  const returnTo = inFullMock ? `/app/full-mock/${mockId}` : navState.returnTo ?? "/app/practice";
-  const returnLabel = inFullMock ? "Back to your full mock" : navState.returnLabel ?? "Back to Practice";
+  const validModule = SKILL_ORDER.includes(mockModule as SkillKey);
+  const inFullMock = Boolean(mockId && validModule);
+  const mode: AttemptMode = "exam";
+  const returnTo = `/app/full-mock/${mockId}`;
+  const returnLabel = "Back to your full mock";
 
-  const source: AttemptSource =
-    inFullMock && SKILL_ORDER.includes(mockModule as SkillKey)
-      ? { kind: "mock", mockId: mockId!, module: mockModule as SkillKey }
-      : { kind: "test", testId: testId ?? "", mode };
+  const source: AttemptSource = { kind: "mock", mockId, module: (validModule ? mockModule : "listening") as SkillKey };
   const session = useAttemptSession(source);
   const { test, attempt, saveStatus, results, setResults, loading, error, submit, secondsRemaining, restoredCount } = session;
 
@@ -97,7 +90,7 @@ export function AttemptPage() {
                 <div className="page-heading">
                   <h1>{test.title}</h1>
                   <p>
-                    {inFullMock ? `Full mock · ${mockModule ? SKILL_LABEL[mockModule as SkillKey] : ""}` : mode === "exam" ? "Exam mode" : "Practice mode"}
+                    {`Full mock · ${validModule ? SKILL_LABEL[mockModule as SkillKey] : ""}`}
                     {SAVE_STATUS_LABEL[saveStatus] && ` · ${SAVE_STATUS_LABEL[saveStatus]}`}
                   </p>
                 </div>

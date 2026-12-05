@@ -19,11 +19,10 @@
 .info-banner {
   margin: 14px 0 0;
   padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
   border-radius: 10px;
   color: var(--ink);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--accent-wash) 55%, #ffffff);
   font-size: 13px;
   line-height: 1.55;
 }
@@ -132,6 +131,53 @@
 .mock-results-card a {
   color: var(--accent);
   font-weight: 650;
+}
+
+.mock-exam-grid {
+  margin-top: 28px;
+}
+
+.mock-exam-card h3 {
+  margin-top: 16px;
+}
+
+.mock-exam-modules {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.mock-exam-modules li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mock-exam-modules li span {
+  margin-left: auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mock-exam-note {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+}
+
+.mock-exam-results-link {
+  margin-top: 12px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.full-mock-history h2 {
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: 18px;
 }
 
 /* --- Full mock page ------------------------------------------------- */
@@ -806,10 +852,9 @@ a.recent-results-title:hover {
 }
 
 .dashboard-shell[data-theme="dark"] .info-banner {
-  border-color: rgba(255, 255, 255, 0.12);
-  border-left-color: var(--accent);
+  border-color: rgba(240, 138, 142, 0.28);
   color: #e5e5e5;
-  background: #1c1c1c;
+  background: #2a1d1e;
 }
 
 .dashboard-shell[data-theme="dark"] .full-mock-track select,
@@ -822,6 +867,7 @@ a.recent-results-title:hover {
 }
 
 .dashboard-shell[data-theme="dark"] .full-mock-card h2,
+.dashboard-shell[data-theme="dark"] .mock-exam-modules li,
 .dashboard-shell[data-theme="dark"] .section-subheading h2,
 .dashboard-shell[data-theme="dark"] .mock-module-body h2,
 .dashboard-shell[data-theme="dark"] .mock-module-status,
@@ -839,6 +885,7 @@ a.recent-results-title:hover {
 }
 
 .dashboard-shell[data-theme="dark"] .full-mock-card p,
+.dashboard-shell[data-theme="dark"] .mock-exam-modules li span,
 .dashboard-shell[data-theme="dark"] .mock-results-table thead th,
 .dashboard-shell[data-theme="dark"] .mock-results-source,
 .dashboard-shell[data-theme="dark"] .mock-results-note,

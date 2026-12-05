@@ -22,7 +22,7 @@ export function bestBand(points: ProgressPoint[]): number | null {
   return bands.length ? Math.max(...bands) : null;
 }
 
-/** Most recent estimated band for one skill (Listening/Reading only). */
+/** Most recent estimated band for one skill. */
 export function latestBand(points: ProgressPoint[], module: SkillModule): number | null {
   for (let i = points.length - 1; i >= 0; i -= 1) {
     if (points[i].module === module && points[i].estimated_band != null) return points[i].estimated_band;

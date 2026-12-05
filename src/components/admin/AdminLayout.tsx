@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { AudioLines, Award, BarChart3, FileText, FlaskConical, LayoutGrid, Library, LogOut, Moon, ScrollText, Sun, Users } from "lucide-react";
+import { AudioLines, Award, BarChart3, ClipboardList, FileText, FlaskConical, LayoutGrid, Library, LogOut, Moon, ScrollText, Sun, Users } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "../layout/Logo";
 import { supabase } from "../../lib/supabaseClient";
@@ -10,6 +10,7 @@ type NavItem = { label: string; icon: LucideIcon; to: string; exact?: boolean };
 
 const NAV: NavItem[] = [
   { label: "Overview", icon: LayoutGrid, to: "/admin", exact: true },
+  { label: "Mock exams", icon: ClipboardList, to: "/admin/mock-exams" },
   { label: "Tests", icon: FileText, to: "/admin/tests" },
   { label: "Resources", icon: Library, to: "/admin/resources" },
   { label: "Analytics", icon: BarChart3, to: "/admin/analytics" },

@@ -90,7 +90,8 @@ export type AboutYouFormValues = z.infer<typeof aboutYouSchema>;
 
 export const studyGoalSchema = z.object({
   examDate: z.string(),
-  ieltsType: z.enum(["academic", "general"], { message: "Choose a test type." }),
+  // General Training only since 2026-11-26; the form no longer asks.
+  ieltsType: z.literal("general"),
   preparationLevel: z.enum(["beginner", "intermediate", "advanced"], {
     message: "Choose your preparation level.",
   }),

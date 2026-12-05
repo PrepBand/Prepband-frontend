@@ -120,7 +120,7 @@ export function OnboardingPage() {
                 studyGoal
                   ? {
                       examDate: studyGoal.exam_date ?? "",
-                      ieltsType: studyGoal.ielts_type as "academic" | "general",
+                      ieltsType: "general",
                       preparationLevel: studyGoal.preparation_level as "beginner" | "intermediate" | "advanced",
                     }
                   : {}
