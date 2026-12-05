@@ -21,6 +21,21 @@ export type AdminTest = {
   updated_at: string;
 };
 
+/** 0016: a full mock exam - one published test per module. */
+export type AdminMockExam = {
+  id: string;
+  title: string;
+  status: TestStatus;
+  display_order: number;
+  source: "manual" | "ai";
+  slots: { module: Module; test_id: string | null; test_title: string | null; test_status: TestStatus | null }[];
+  problems: string[];
+  attempt_count: number;
+  created_at: string;
+  updated_at: string;
+  published_at: string | null;
+};
+
 export type AdminSection = {
   id: string;
   test_version_id: string;

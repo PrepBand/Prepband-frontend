@@ -1,7 +1,7 @@
 const steps = [
-  ["01", "Choose your track", "Set your focus: Academic or General Training."],
-  ["02", "Practice with purpose", "Work on one skill or follow a full mock."],
-  ["03", "See your progress", "Review objective scores and thoughtful diagnostics."],
+  ["01", "Set your goal", "Tell us your exam date and target band for IELTS General Training."],
+  ["02", "Take a full mock", "Listening, Reading, Writing and Speaking in one sitting, timed like the real test."],
+  ["03", "See your bands", "Get your band estimates and a certificate, then track your progress."],
 ];
 
 export function StepsSection() {

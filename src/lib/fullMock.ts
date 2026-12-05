@@ -31,14 +31,16 @@ export function moduleOutcome(result: MockModuleResult): string {
     const band = result.estimated_band != null ? ` · est. band ${result.estimated_band.toFixed(1)}` : "";
     return score + band + timedOut;
   }
+  const band = result.estimated_band != null ? ` · est. band ${result.estimated_band.toFixed(1)}` : "";
   if (result.module === "writing") {
-    return `${result.tasks_answered ?? 0} of ${result.tasks_total ?? 0} tasks submitted · ${result.words_written ?? 0} words${timedOut}`;
+    return `${result.tasks_answered ?? 0} of ${result.tasks_total ?? 0} tasks · ${result.words_written ?? 0} words${band}${timedOut}`;
   }
-  return `${result.speaking_answers ?? 0} of ${result.speaking_prompts_total ?? 0} prompts answered${timedOut}`;
+  return `${result.speaking_answers ?? 0} of ${result.speaking_prompts_total ?? 0} prompts answered${band}${timedOut}`;
 }
 
 /** FR-RESULT-04: how a module's outcome was produced. */
 export function moduleProvenance(result: MockModuleResult): string {
   if (!isModuleFinished(result.status)) return "-";
-  return result.assessment_status === "objective" ? "Marked against an answer key; band is approximate" : "Not assessed";
+  if (result.assessment_status === "objective") return "Marked against an answer key; band is approximate";
+  return result.assessment_status === "estimated" ? "Estimated automatically by Prepband" : "Not assessed";
 }

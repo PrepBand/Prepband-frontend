@@ -5,19 +5,13 @@ import { useDashboardTheme } from "../../lib/useDashboardTheme";
 import { useProfile } from "../../lib/useProfile";
 import { NotificationsBell } from "./NotificationsBell";
 
-const TRACK_LABELS: Record<string, string> = {
-  academic: "Academic training",
-  general: "General training",
-};
-
 export function DashboardTopbar({ label }: { label: string }) {
   const { session } = useAuth();
-  const { profile, studyGoal } = useProfile();
+  const { profile } = useProfile();
   const { theme, toggleTheme } = useDashboardTheme();
   const navigate = useNavigate();
 
   const initials = profile?.avatar_initials || session?.user.email?.[0]?.toUpperCase() || "?";
-  const trackLabel = studyGoal?.ielts_type ? TRACK_LABELS[studyGoal.ielts_type] ?? null : null;
 
   return (
     <header className="dashboard-topbar">
@@ -25,7 +19,7 @@ export function DashboardTopbar({ label }: { label: string }) {
         Your workspace <span aria-hidden="true">/</span> <strong>{label}</strong>
       </span>
       <div className="dashboard-topbar-actions">
-        {trackLabel && <span className="track-pill">{trackLabel}</span>}
+        <span className="track-pill">General Training</span>
         <button
           type="button"
           className="icon-button"

@@ -105,7 +105,7 @@ export function FullMockPage() {
                 <div className="page-heading">
                   <h1>{mock.status === "completed" ? "Full mock complete." : "Your full mock test."}</h1>
                   <p>
-                    {mock.track === "academic" ? "Academic" : "General Training"} track · started {formatDate(mock.started_at)}
+                    {mock.mock_exam_title ?? "Full mock"} · started {formatDate(mock.started_at)}
                     {mock.completed_at && ` · finished ${formatDate(mock.completed_at)}`}
                   </p>
                 </div>

@@ -11,7 +11,6 @@ import {
   type DraftEntry,
 } from "./draftStore";
 import type {
-  AttemptMode,
   AttemptOut,
   AttemptWithResponses,
   MockModuleStart,
@@ -65,14 +64,12 @@ function keepSpeakingLocally(value: SpeakingResponseIn): boolean {
  * the server confirms a change, a copy stays on this device (draftStore)
  * and is restored if the tab closes first.
  */
-export type AttemptSource =
-  | { kind: "test"; testId: string; mode: AttemptMode }
-  | { kind: "mock"; mockId: string; module: SkillModule };
+/** Since 2026-11-26 every test is taken inside a full mock exam. */
+export type AttemptSource = { kind: "mock"; mockId: string; module: SkillModule };
 
 export function useAttemptSession(source: AttemptSource) {
   // A primitive key so the start effect only re-runs when the source really changes.
-  const sourceKey =
-    source.kind === "test" ? `test:${source.testId}:${source.mode}` : `mock:${source.mockId}:${source.module}`;
+  const sourceKey = `${source.mockId}:${source.module}`;
   const [test, setTest] = useState<TestDetail | null>(null);
   const [attempt, setAttempt] = useState<AttemptOut | null>(null);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
@@ -180,13 +177,10 @@ export function useAttemptSession(source: AttemptSource) {
       setLoading(true);
       setError("");
       try {
-        const [kind, first, second] = sourceKey.split(":");
-        // Full-mock modules start through /mocks so they stay linked to
-        // the mock and run against the version it pinned (FR-MOCK-03).
-        const startedId =
-          kind === "mock"
-            ? (await api.post<MockModuleStart>(`/mocks/${first}/modules/${second}/start`)).attempt_id
-            : (await api.post<AttemptOut>("/attempts", { test_id: first, mode: second })).id;
+        const [mockId, module] = sourceKey.split(":");
+        // Modules start through /mocks so they stay linked to the mock and
+        // run against the version it pinned (FR-MOCK-03).
+        const startedId = (await api.post<MockModuleStart>(`/mocks/${mockId}/modules/${module}/start`)).attempt_id;
         // Content always comes from the attempt's own version, so a
         // republish mid-attempt never changes what the student sees.
         const [testDetail, full] = await Promise.all([

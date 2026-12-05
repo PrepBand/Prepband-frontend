@@ -110,5 +110,8 @@ export const SPEAKING_CHECKLIST: ChecklistItem[] = [
   { key: "clear", label: "My pronunciation was clear when I listened back" },
 ];
 
+export const ESTIMATE_EXPLANATION =
+  "Estimated band: Prepband scores Writing and Speaking automatically against the four IELTS criteria. It measures things it can count, such as length, organisation, vocabulary range, sentence variety and pace, not the meaning of what you said. Treat it as a rough guide, not an IELTS result, and use the rubric and your self-review to see where to improve.";
+
 export const NOT_ASSESSED_EXPLANATION =
   "Not assessed: Prepband doesn't give a band score for Writing or Speaking. Reliable scores need a trained examiner, and an automated guess could mislead you. Use the diagnostics, the rubric and your own self-review instead.";

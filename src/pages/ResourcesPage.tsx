@@ -7,7 +7,6 @@ import { api, describeError } from "../lib/apiClient";
 import {
   KIND_LABEL,
   MODULE_LABEL,
-  TRACK_LABEL,
   formatBytes,
   type OpenResource,
   type ResourceCard,
@@ -17,7 +16,7 @@ import {
 import { useDashboardTheme } from "../lib/useDashboardTheme";
 
 const PAGE_SIZE = 24;
-const FILTER_KEYS = ["q", "category", "module", "kind", "track"] as const;
+const FILTER_KEYS = ["q", "category", "module", "kind"] as const;
 
 /** The resource library: search, category chips and filters (kept in the
  * URL so a search can be shared or bookmarked), and cards that open each
@@ -39,6 +38,8 @@ export function ResourcesPage() {
       const value = params.get(key);
       if (value) query.set(key, value);
     }
+    // General Training only (2026-11-26): its own and shared resources.
+    query.set("track", "general");
     return query.toString();
   })();
 
@@ -158,14 +159,6 @@ export function ResourcesPage() {
                   ))}
                 </select>
               </label>
-              <label>
-                <span className="sr-only">Track</span>
-                <select className="form-input" value={params.get("track") ?? ""} onChange={(e) => update("track", e.target.value)}>
-                  <option value="">Both tracks</option>
-                  <option value="academic">Academic</option>
-                  <option value="general">General Training</option>
-                </select>
-              </label>
               {anyFilter && (
                 <button type="button" className="button button-secondary button-sm" onClick={clearAll}>
                   <X size={14} aria-hidden="true" /> Clear all
@@ -275,7 +268,7 @@ function ResourceTile({ item }: { item: ResourceCard }) {
     }
   };
 
-  const meta = [MODULE_LABEL[item.module], item.track !== "both" ? TRACK_LABEL[item.track] : null, item.level ? item.level[0].toUpperCase() + item.level.slice(1) : null]
+  const meta = [MODULE_LABEL[item.module], item.level ? item.level[0].toUpperCase() + item.level.slice(1) : null]
     .filter(Boolean)
     .join(" · ");
 

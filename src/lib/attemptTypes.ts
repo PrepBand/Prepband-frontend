@@ -81,6 +81,21 @@ export type AttemptOut = {
   max_score: number | null;
   estimated_band: number | null;
   assessment_status: AssessmentStatus;
+  /** The breakdown behind an "estimated" Writing/Speaking band. */
+  score_details?: ScoreDetails | null;
+};
+
+export type WritingCriteria = { task: number; coherence: number; lexical: number; grammar: number };
+export type SpeakingCriteria = { fluency: number; lexical: number; grammar: number; pronunciation: number };
+
+/** System-estimated band for Writing/Speaking (rule-based since 2026-11-26). */
+export type ScoreDetails = {
+  method: string;
+  band: number;
+  tasks?: { task_number: number; word_count: number; band: number; criteria: WritingCriteria; notes: string[] }[];
+  criteria?: SpeakingCriteria;
+  basis?: "transcript" | "timing" | "typed" | "none";
+  notes?: string[];
 };
 
 export type ResponseOut = {
@@ -128,7 +143,9 @@ export type ResultsOut = AttemptOut & {
 
 // --- Phase 3: Writing and Speaking -------------------------------------
 
-export type AssessmentStatus = "objective" | "not_assessed";
+// objective: answer-key marking. estimated: system-estimated Writing/Speaking
+// band (since 2026-11-26). not_assessed: Writing/Speaking before that.
+export type AssessmentStatus = "objective" | "not_assessed" | "estimated";
 
 export type WritingVisual = { caption?: string | null; columns: string[]; rows: string[][] };
 
@@ -328,6 +345,8 @@ export type MockModuleOut = {
 export type MockOut = {
   id: string;
   track: MockTrack;
+  mock_exam_id: string | null;
+  mock_exam_title: string | null;
   status: MockStatus;
   started_at: string;
   completed_at: string | null;
@@ -358,6 +377,7 @@ export type MockModuleResult = {
 export type MockResultsOut = {
   id: string;
   track: MockTrack;
+  mock_exam_title: string | null;
   status: MockStatus;
   started_at: string;
   completed_at: string | null;
@@ -366,6 +386,17 @@ export type MockResultsOut = {
   overall_band_note: string;
   band_note: string;
   certificate: CertificateSummary | null;
+};
+
+/** GET /mock-exams: a published mock exam, with this student's history. */
+export type MockExamOut = {
+  id: string;
+  title: string;
+  modules: { module: SkillModule; test_id: string; test_title: string; duration_minutes: number | null }[];
+  total_minutes: number | null;
+  completed_count: number;
+  open_mock_id: string | null;
+  last_completed_mock_id: string | null;
 };
 
 export type MockModuleStart = {
@@ -396,38 +427,4 @@ export type VerificationOut = {
   status: "valid" | "revoked";
   issued_on: string;
   statement: string;
-};
-
-/** GET /me/mistakes: questions lost marks on, from finished attempts. */
-export type MistakeOut = {
-  question_id: string;
-  type: QuestionType;
-  prompt: string;
-  options: unknown;
-  marks: number;
-  marks_awarded: number;
-  your_answer: unknown;
-  correct_answers: unknown;
-  accepted_aliases: unknown;
-  rationale: string | null;
-  instructions: string | null;
-  module: "listening" | "reading";
-  test_title: string;
-  attempt_id: string;
-  submitted_at: string | null;
-};
-
-export type MistakesPage = {
-  items: MistakeOut[];
-  total: number;
-  by_module: Record<"listening" | "reading", number>;
-};
-
-/** POST /me/mistakes/{id}/check: a retry marked by the real grader. */
-export type RetryOut = {
-  correct: boolean;
-  credit: number;
-  correct_answers: unknown;
-  accepted_aliases: unknown;
-  rationale: string | null;
 };

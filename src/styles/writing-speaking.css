@@ -120,7 +120,8 @@
 
 .writing-essay {
   padding: 14px 16px;
-  border-left: 3px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: var(--surface);
   line-height: 1.7;
 }
@@ -498,7 +499,7 @@
 }
 
 .dashboard-shell[data-theme="dark"] .writing-essay {
-  border-left-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.15);
   background: rgba(255, 255, 255, 0.03);
 }
 
@@ -541,4 +542,68 @@
 
 .dashboard-shell[data-theme="dark"] .writing-stats .is-under dd {
   color: #f19a93;
+}
+
+/* --- Estimated Writing/Speaking band (2026-11-26) ------------------- */
+
+.estimated-band-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.estimated-band-head h2 {
+  margin: 0;
+}
+
+.estimated-band-value {
+  font-family: var(--display-font);
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.estimated-band-block {
+  margin-top: 18px;
+}
+
+.estimated-band-block h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.estimated-band-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.estimated-band-table th,
+.estimated-band-table td {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-weight: 500;
+}
+
+.estimated-band-table td {
+  text-align: right;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.estimated-band-notes {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dashboard-shell[data-theme="dark"] .estimated-band-table th,
+.dashboard-shell[data-theme="dark"] .estimated-band-table td {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dashboard-shell[data-theme="dark"] .estimated-band-notes {
+  color: #a6a6a6;
 }

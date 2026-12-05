@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { lazyPage } from "./lib/lazyPage";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { RequireOnboarding } from "./components/auth/RequireOnboarding";
@@ -19,14 +19,10 @@ const ResetPasswordPage = lazyPage(() => import("./pages/auth/ResetPasswordPage"
 const DashboardPage = lazyPage(() => import("./pages/DashboardPage"), "DashboardPage");
 const OnboardingPage = lazyPage(() => import("./pages/OnboardingPage"), "OnboardingPage");
 const ProfilePage = lazyPage(() => import("./pages/ProfilePage"), "ProfilePage");
-const PracticePage = lazyPage(() => import("./pages/PracticePage"), "PracticePage");
-const PracticeHistoryPage = lazyPage(() => import("./pages/PracticeHistoryPage"), "PracticeHistoryPage");
 const MockTestsPage = lazyPage(() => import("./pages/MockTestsPage"), "MockTestsPage");
 const CertificatesPage = lazyPage(() => import("./pages/CertificatesPage"), "CertificatesPage");
 const ProgressPage = lazyPage(() => import("./pages/ProgressPage"), "ProgressPage");
 const ResourcesPage = lazyPage(() => import("./pages/ResourcesPage"), "ResourcesPage");
-const ReviewMistakesPage = lazyPage(() => import("./pages/ReviewMistakesPage"), "ReviewMistakesPage");
-const StudyPlanPage = lazyPage(() => import("./pages/StudyPlanPage"), "StudyPlanPage");
 const AttemptPage = lazyPage(() => import("./pages/AttemptPage"), "AttemptPage");
 const AttemptResultsPage = lazyPage(() => import("./pages/AttemptResultsPage"), "AttemptResultsPage");
 const FullMockPage = lazyPage(() => import("./pages/FullMockPage"), "FullMockPage");
@@ -36,6 +32,7 @@ const LegalPage = lazyPage(() => import("./pages/LegalPage"), "LegalPage");
 const ContactPage = lazyPage(() => import("./pages/ContactPage"), "ContactPage");
 const AboutPage = lazyPage(() => import("./pages/AboutPage"), "AboutPage");
 const AdminOverviewPage = lazyPage(() => import("./pages/admin/AdminOverviewPage"), "AdminOverviewPage");
+const AdminMockExamsPage = lazyPage(() => import("./pages/admin/AdminMockExamsPage"), "AdminMockExamsPage");
 const AdminTestsPage = lazyPage(() => import("./pages/admin/AdminTestsPage"), "AdminTestsPage");
 const AdminTestEditorPage = lazyPage(() => import("./pages/admin/AdminTestEditorPage"), "AdminTestEditorPage");
 const AdminUsersPage = lazyPage(() => import("./pages/admin/AdminUsersPage"), "AdminUsersPage");
@@ -95,26 +92,6 @@ export default function App() {
           }
         />
         <Route
-          path="/app/practice"
-          element={
-            <ProtectedRoute>
-              <RequireOnboarding>
-                <PracticePage />
-              </RequireOnboarding>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/app/practice-history"
-          element={
-            <ProtectedRoute>
-              <RequireOnboarding>
-                <PracticeHistoryPage />
-              </RequireOnboarding>
-            </ProtectedRoute>
-          }
-        />
-        <Route
           path="/app/mock-tests"
           element={
             <ProtectedRoute>
@@ -145,26 +122,6 @@ export default function App() {
           }
         />
         <Route
-          path="/app/review"
-          element={
-            <ProtectedRoute>
-              <RequireOnboarding>
-                <ReviewMistakesPage />
-              </RequireOnboarding>
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/app/study-plan"
-          element={
-            <ProtectedRoute>
-              <RequireOnboarding>
-                <StudyPlanPage />
-              </RequireOnboarding>
-            </ProtectedRoute>
-          }
-        />
-        <Route
           path="/app/resources"
           element={
             <ProtectedRoute>
@@ -174,18 +131,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/app/attempt/:testId"
-          element={
-            <ProtectedRoute>
-              <RequireOnboarding>
-                <AttemptPage />
-              </RequireOnboarding>
-            </ProtectedRoute>
-          }
-        />
         {/* Admin: anyone who isn't an admin (signed out included) sees the 404 page. */}
         <Route path="/admin" element={<RequireAdmin><AdminOverviewPage /></RequireAdmin>} />
+        <Route path="/admin/mock-exams" element={<RequireAdmin><AdminMockExamsPage /></RequireAdmin>} />
         <Route path="/admin/tests" element={<RequireAdmin><AdminTestsPage /></RequireAdmin>} />
         <Route path="/admin/tests/:testId" element={<RequireAdmin><AdminTestEditorPage /></RequireAdmin>} />
         <Route path="/admin/users" element={<RequireAdmin><AdminUsersPage /></RequireAdmin>} />
@@ -238,6 +186,12 @@ export default function App() {
           }
         />
         {/* Public: anyone holding a certificate ID can check it (FR-CERT-06). */}
+        {/* Practice, Practice history and the Study plan were retired on
+            2026-11-26: students take full mock exams only. */}
+        <Route path="/app/practice" element={<Navigate to="/app/mock-tests" replace />} />
+        <Route path="/app/practice-history" element={<Navigate to="/app/mock-tests" replace />} />
+        <Route path="/app/study-plan" element={<Navigate to="/app/mock-tests" replace />} />
+        <Route path="/app/attempt/:testId" element={<Navigate to="/app/mock-tests" replace />} />
         <Route path="/verify" element={<VerifyCertificatePage />} />
         <Route path="/verify/:code" element={<VerifyCertificatePage />} />
         <Route path="*" element={<NotFoundPage />} />

@@ -23,7 +23,7 @@ export function StudyGoalForm({ defaultValues, onSave, onSaved, submitLabel, sav
     resolver: zodResolver(studyGoalSchema),
     defaultValues: {
       examDate: "",
-      ieltsType: undefined,
+      ieltsType: "general",
       preparationLevel: undefined,
       ...defaultValues,
     },
@@ -47,23 +47,7 @@ export function StudyGoalForm({ defaultValues, onSave, onSaved, submitLabel, sav
         </p>
       )}
 
-      <div className="form-field">
-        <label className="form-label" htmlFor="goal-ielts-type">
-          IELTS type
-        </label>
-        <select id="goal-ielts-type" className="form-input" {...register("ieltsType")}>
-          <option value="" disabled>
-            Choose a test type
-          </option>
-          <option value="academic">Academic</option>
-          <option value="general">General Training</option>
-        </select>
-        {errors.ieltsType && (
-          <p className="form-error" role="alert">
-            {errors.ieltsType.message}
-          </p>
-        )}
-      </div>
+      <p className="form-hint">Prepband prepares you for the IELTS General Training test.</p>
 
       <div className="setup-row">
         <div className="form-field">

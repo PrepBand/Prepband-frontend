@@ -86,7 +86,7 @@ function PlatformView() {
                       <td>{row?.started ?? 0}</td>
                       <td>{row?.finished ?? 0}</td>
                       <td>{pct(row?.completion_rate ?? null)}</td>
-                      <td>{module === "writing" || module === "speaking" ? "Not assessed" : (row?.average_band ?? "-")}</td>
+                      <td>{row?.average_band ?? "-"}</td>
                     </tr>
                   );
                 })}
@@ -218,9 +218,9 @@ function TestAnalyticsView({ testId }: { testId: string }) {
               </>
             ) : (
               <div className="dashboard-card admin-card admin-stat">
-                <span className="admin-muted">Scoring</span>
-                <strong>Not assessed</strong>
-                <span className="admin-muted">Writing and Speaking have no band score.</span>
+                <span className="admin-muted">Average estimated band</span>
+                <strong>{data.summary.average_band ?? "-"}</strong>
+                <span className="admin-muted">Scored automatically (estimate)</span>
               </div>
             )}
             <div className="dashboard-card admin-card admin-stat">
